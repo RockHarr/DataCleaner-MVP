@@ -46,6 +46,42 @@ const REGION_MAP: Record<string, string> = {
     "magallanes": "Magallanes y de la Antártica Chilena"
 };
 
+/**
+ * Calculates the Levenshtein distance between two strings.
+ */
+function levenshteinDistance(a: string, b: string): number {
+    const matrix = [];
+
+    // Increment along the first column of each row
+    for (let i = 0; i <= b.length; i++) {
+        matrix[i] = [i];
+    }
+
+    // Increment each column in the first row
+    for (let j = 0; j <= a.length; j++) {
+        matrix[0][j] = j;
+    }
+
+    // Fill in the rest of the matrix
+    for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+            if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                matrix[i][j] = matrix[i - 1][j - 1];
+            } else {
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j - 1] + 1, // substitution
+                    Math.min(
+                        matrix[i][j - 1] + 1, // insertion
+                        matrix[i - 1][j] + 1 // deletion
+                    )
+                );
+            }
+        }
+    }
+
+    return matrix[b.length][a.length];
+}
+
 export function normalizeRegion(value: string): string | null {
     if (!value) return null;
 
@@ -53,16 +89,43 @@ export function normalizeRegion(value: string): string | null {
         .replace(/\./g, '') // remove dots
         .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // remove accents for matching
 
-    // Direct match in map
+    // 1. Try exact matches first
+    // 2. Try simple inclusion (substring)
+    // 3. Try fuzzy match
+
+    let bestMatch = null;
+    let minDistance = Infinity;
+
+    // Check against keys in REGION_MAP
     for (const key in REGION_MAP) {
-        if (lower.includes(key)) { // simple heuristic: if it contains the key
-            return REGION_MAP[key];
+        if (lower.includes(key)) {
+             // If there are multiple matches, we might want the longest key that matches?
+             // e.g. "bio" vs "bio bio"
+             // But currently keys are distinct enough.
+             // We return immediately on first inclusion match in the original code.
+             // Let's improve: if exact match, return immediately.
+             if (lower === key) return REGION_MAP[key];
+
+             // If inclusion, keep track but maybe there is a better one?
+             // Actually, if it includes the key, it's a very strong signal.
+             return REGION_MAP[key];
+        }
+
+        // Fuzzy match calculation
+        const distance = levenshteinDistance(lower, key);
+        // Threshold: allow some errors.
+        // For short words (e.g. "rm"), distance must be very small (0).
+        // For longer words, we can allow 1 or 2 edits.
+
+        const allowedErrors = key.length <= 3 ? 0 : Math.floor(key.length / 4) + 1;
+
+        if (distance <= allowedErrors && distance < minDistance) {
+            minDistance = distance;
+            bestMatch = REGION_MAP[key];
         }
     }
 
-    // Check against official list (fuzzy match?)
-    // For MVP, let's keep it simple. If no match found, return original or null?
-    // If we return null, it means "Unknown".
+    if (bestMatch) return bestMatch;
 
     return null;
 }

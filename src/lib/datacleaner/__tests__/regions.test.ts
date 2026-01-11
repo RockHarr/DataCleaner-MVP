@@ -19,4 +19,10 @@ describe('Region Logic', () => {
     it('returns null for unknown', () => {
         expect(normalizeRegion('Texas')).toBe(null);
     });
+
+    it('handles fuzzy matches and typos', () => {
+        expect(normalizeRegion('Aricca')).toBe('Arica y Parinacota');
+        expect(normalizeRegion('Valparaisooo')).toBe('Valparaíso');
+        expect(normalizeRegion('Los Lagoss')).toBe('Los Lagos');
+    });
 });
