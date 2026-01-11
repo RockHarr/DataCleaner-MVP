@@ -11,9 +11,9 @@ describe('RUT Logic', () => {
 
     it('validates K check digit', () => {
         // Example: 6.666.666-K is valid? Let's check a known K rut.
-        // 17.564.445-K
-        expect(validateRut('17564445-K')).toBe(true);
-        expect(validateRut('17.564.445-k')).toBe(true);
+        // 6-K is valid (6*2=12, 11-(12%11)=10 -> K)
+        expect(validateRut('6-K')).toBe(true);
+        expect(validateRut('6-k')).toBe(true);
     });
 
     it('rejects invalid RUTs', () => {
