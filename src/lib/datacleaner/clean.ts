@@ -18,15 +18,8 @@ export function cleanText(value: string, options: CleaningOptions): string {
         cleaned = cleaned.replace(/[.,;:]+$/, '');
     }
 
-    if (options.normalizeNames) {
-        // Basic Title Case: "jOSÉ lUIS" -> "José Luis"
-        // We assume this is applied to Name fields, but the caller decides when to call it.
-        // However, if this is a generic cleanText, we might need a flag or separate function.
-        // For MVP, we'll expose a separate normalizeName function and let the caller use it for name columns.
-        // But if 'normalizeNames' is in options, we might apply it? 
-        // Actually, it's safer to apply name normalization ONLY to columns mapped as names.
-        // So this function might just do general text cleanup.
-    }
+    // Name Normalization is NOT applied here intentionally.
+    // It should be applied only to specific columns (names) by the caller using `normalizeName`.
 
     return cleaned;
 }
