@@ -19,4 +19,17 @@ describe('Cleaning Logic', () => {
         expect(normalizeName('jOSÉ lUIS')).toBe('José Luis');
         expect(normalizeName('MARÍA  DE LOS ÁNGELES')).toBe('María De Los Ángeles');
     });
+
+    it('does NOT normalize names in cleanText even if option is true', () => {
+        // This ensures name normalization is strictly opt-in via normalizeName function
+        expect(cleanText('jOSÉ lUIS', {
+            trim: true,
+            collapseSpaces: true,
+            normalizeNames: true, // Option is TRUE
+            removeHangingPunctuation: false,
+            rut: {} as any,
+            region: {} as any,
+            export: {} as any
+        })).toBe('jOSÉ lUIS');
+    });
 });
