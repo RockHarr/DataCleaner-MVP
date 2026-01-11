@@ -64,9 +64,8 @@ export function processRuts(
         // 1. Check existence
         if (!rawRut || !rawRut.trim()) {
             stats.missingRut++;
-            // If missing RUT, we usually keep it unless we are strictly deduplicating by RUT and treat empty as same?
-            // For MVP, let's keep rows with missing RUTs in the unique set (they are not duplicates of each other in this logic, or maybe they are?)
-            // Let's assume empty RUTs are distinct entries for now, or just pass them through.
+            // Missing RUTs are treated as distinct entries (not duplicates of each other).
+            // We preserve them in the output.
             uniqueRows.push(row);
             continue;
         }
